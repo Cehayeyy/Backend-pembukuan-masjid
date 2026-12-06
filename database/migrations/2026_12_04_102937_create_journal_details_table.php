@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('journal_details', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('journal_id')->constrained('journals')->cascadeOnDelete();
+            $table->foreignId('account_id')->constrained('chart_of_accounts')->restrictOnDelete();
+            $table->foreignId('fund_id')->constrained('funds')->restrictOnDelete();
+            $table->enum('function_tag', ['program', 'admin_general', 'fundraising', 'none'])->default('none');
+            $table->bigInteger('debit')->default(0);
+            $table->bigInteger('credit')->default(0);
+            $table->string('memo')->nullable();
+            $table->timestamps();
+
+            $table->index(['account_id', 'fund_id', 'journal_id']);
+            $table->index(['fund_id', 'function_tag']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('journal_details');
+    }
+};
